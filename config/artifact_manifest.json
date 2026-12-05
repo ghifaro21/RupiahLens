@@ -1,0 +1,666 @@
+{
+  "schema_version": 1,
+  "provenance": "RupiahLens_FullDurasi.ipynb, S1–S10",
+  "indexed": "2026-12-06",
+  "artifacts": {
+    "raw": {
+      "file": "data/raw/Kurs_JISDOR.xlsx",
+      "stage": "S1",
+      "key": [
+        "Tanggal"
+      ],
+      "columns": [
+        "NO",
+        "Tanggal",
+        "Kurs"
+      ],
+      "status": "verified",
+      "rows": 3277,
+      "sha256": "26e4bbc52d25ad1cdc78d2b47056f31127c2a10c68bc8eb5d743e0228ced9fce",
+      "coverage": {
+        "Tanggal": [
+          "2013-05-20",
+          "2026-11-30"
+        ]
+      }
+    },
+    "terms_raw": {
+      "file": "data/reference/goverment_period.csv",
+      "stage": "S1",
+      "key": [
+        "Government_Term"
+      ],
+      "columns": [
+        "President_Era",
+        "Government_Term",
+        "Start_Date",
+        "End_Date"
+      ],
+      "status": "verified",
+      "rows": 3,
+      "sha256": "db4c1fcd07ba8a6edd2925a1f1721582f54fd36bf28252bbffd903a1dfc338d0",
+      "coverage": {
+        "Start_Date": [
+          "2014-10-20",
+          "2024-10-20"
+        ],
+        "End_Date": [
+          "2019-10-19",
+          "2026-11-30"
+        ]
+      }
+    },
+    "elections_raw": {
+      "file": "data/reference/election_calendar.csv",
+      "stage": "S1",
+      "key": [
+        "Election_Year"
+      ],
+      "columns": [
+        "Election_Year",
+        "Election_Date",
+        "Inauguration_Date"
+      ],
+      "status": "verified",
+      "rows": 3,
+      "sha256": "b5670b60412822b67f345fa846482222eb1ffc97ed217dbba6a8dc4b8560ca5f",
+      "coverage": {
+        "Election_Date": [
+          "2014-07-09",
+          "2024-02-14"
+        ]
+      }
+    },
+    "terms": {
+      "file": "data/reference/government_period_clean.csv",
+      "stage": "S5",
+      "key": [
+        "Government_Term"
+      ],
+      "columns": [
+        "President_Era",
+        "Government_Term",
+        "Start_Date",
+        "End_Date"
+      ],
+      "status": "verified",
+      "rows": 3,
+      "sha256": "26bd4ec816418bc83f4687bdc2e36dc13c7c2ed386bb512e4b1e45b7e70acfaf",
+      "coverage": {
+        "Start_Date": [
+          "2014-10-20",
+          "2024-10-20"
+        ],
+        "End_Date": [
+          "2019-10-19",
+          "2026-11-30"
+        ]
+      }
+    },
+    "elections": {
+      "file": "data/reference/election_calendar_clean.csv",
+      "stage": "S5",
+      "key": [
+        "Election_Year"
+      ],
+      "columns": [
+        "Election_Year",
+        "Election_Date",
+        "Inauguration_Date"
+      ],
+      "status": "verified",
+      "rows": 3,
+      "sha256": "709346d3072ab95693d43e52d4c2e7a0376aa8ebb21fc576e882a12e46da279c",
+      "coverage": {
+        "Election_Date": [
+          "2014-07-09",
+          "2024-02-14"
+        ]
+      }
+    },
+    "clean": {
+      "file": "data/processed/preprocessed_jisdor.csv",
+      "stage": "S5",
+      "key": [
+        "Date"
+      ],
+      "columns": [
+        "Date",
+        "JISDOR",
+        "President_Era",
+        "Government_Term"
+      ],
+      "status": "verified",
+      "rows": 3277,
+      "sha256": "1096f9b96959b90d944072d8f9abf2673e7414a97b7d8737f1132bd744b360d2",
+      "coverage": {
+        "Date": [
+          "2013-05-20",
+          "2026-11-30"
+        ]
+      }
+    },
+    "features": {
+      "file": "data/processed/rupiahlens_features.csv",
+      "stage": "S7",
+      "key": [
+        "Date"
+      ],
+      "columns": [
+        "Date",
+        "JISDOR",
+        "Current_Rate",
+        "Lag_1",
+        "Lag_3",
+        "Lag_5",
+        "Lag_10",
+        "Lag_20",
+        "MA_5",
+        "MA_10",
+        "MA_20",
+        "EMA_5",
+        "EMA_20",
+        "STD_5",
+        "STD_20",
+        "Volatility_20",
+        "Daily_Return",
+        "ROC_5",
+        "RSI_14",
+        "Day_of_Week",
+        "Month",
+        "Quarter",
+        "President_Era",
+        "Government_Term",
+        "Days_In_Office",
+        "Election_Year",
+        "Transition_Period",
+        "First_100_Days",
+        "Target_1",
+        "Target_Return_1",
+        "Target_Date_1",
+        "Target_5",
+        "Target_Return_5",
+        "Target_Date_5",
+        "Target_20",
+        "Target_Return_20",
+        "Target_Date_20"
+      ],
+      "status": "verified",
+      "rows": 2934,
+      "sha256": "5c4ca33ef6fddeba50b1a2009f208a5c2af22cd61fb7f7994f0f0dc96de587e7",
+      "coverage": {
+        "Date": [
+          "2014-10-20",
+          "2026-11-30"
+        ]
+      }
+    },
+    "latest": {
+      "file": "data/processed/rupiahlens_latest_features.csv",
+      "stage": "S7",
+      "key": [
+        "Date"
+      ],
+      "columns": [
+        "Date",
+        "Current_Rate",
+        "Lag_1",
+        "Lag_3",
+        "Lag_5",
+        "Lag_10",
+        "Lag_20",
+        "MA_5",
+        "MA_10",
+        "MA_20",
+        "EMA_5",
+        "EMA_20",
+        "STD_5",
+        "STD_20",
+        "Volatility_20",
+        "Daily_Return",
+        "ROC_5",
+        "RSI_14",
+        "Day_of_Week",
+        "Month",
+        "Quarter",
+        "President_Era",
+        "Government_Term",
+        "Days_In_Office",
+        "Election_Year",
+        "Transition_Period",
+        "First_100_Days"
+      ],
+      "status": "verified",
+      "rows": 1,
+      "sha256": "256baf7db83a50eb3b7faf3c9ccf8aa155d355f1dca8f11e292a62fe9908a8d2",
+      "coverage": {
+        "Date": [
+          "2026-11-30",
+          "2026-11-30"
+        ]
+      }
+    },
+    "catalog": {
+      "file": "data/processed/rupiahlens_feature_list.csv",
+      "stage": "S7",
+      "key": [
+        "Feature"
+      ],
+      "columns": [
+        "Feature",
+        "Group"
+      ],
+      "status": "verified",
+      "rows": 26,
+      "sha256": "36e6abd40dc6781865f558cbe6d3dcfe03c78bf3f8633f179bdc6115bbe730d8"
+    },
+    "era": {
+      "file": "data/eda/rupiahlens_government_eda.csv",
+      "stage": "S6",
+      "key": [
+        "Government_Term"
+      ],
+      "columns": [
+        "Government_Term",
+        "Start_Date",
+        "End_Date",
+        "Observations",
+        "Initial_Rate",
+        "Final_Rate",
+        "Mean_Rate",
+        "Change_Pct",
+        "Annualized_Change_Pct",
+        "Annualized_Volatility_Pct",
+        "Max_Depreciation_Pct",
+        "Strengthening_Days_Pct",
+        "Weakening_Days_Pct",
+        "Unchanged_Days_Pct"
+      ],
+      "status": "verified",
+      "rows": 3,
+      "sha256": "1854eda273079a5b1da9ba197ccd6b702519e5cc1c8d6b9c3da9c999bbbf2c4f",
+      "coverage": {
+        "Start_Date": [
+          "2014-10-20",
+          "2024-10-21"
+        ],
+        "End_Date": [
+          "2019-10-18",
+          "2025-12-31"
+        ]
+      }
+    },
+    "splits": {
+      "file": "data/evaluation/rupiahlens_split_summary.csv",
+      "stage": "S8",
+      "key": [
+        "Horizon",
+        "Dataset"
+      ],
+      "columns": [
+        "Horizon",
+        "Dataset",
+        "Observations",
+        "First_Origin",
+        "Last_Origin",
+        "Last_Target"
+      ],
+      "status": "verified",
+      "rows": 4,
+      "sha256": "2602927d8e43387dde49382d8c132fd2582de236f920e057dbbbc82e6620aa30",
+      "coverage": {
+        "First_Origin": [
+          "2014-10-20",
+          "2026-01-02"
+        ],
+        "Last_Target": [
+          "2023-12-29",
+          "2026-11-30"
+        ]
+      }
+    },
+    "grid": {
+      "file": "data/evaluation/rupiahlens_gridsearch_all.csv",
+      "stage": "S8",
+      "key": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "params"
+      ],
+      "columns": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "params",
+        "mean_train_score",
+        "mean_test_score",
+        "std_test_score",
+        "rank_test_score"
+      ],
+      "status": "verified",
+      "rows": 76,
+      "sha256": "4f55fa6a89b6dd51c8ac824eac61149419cd232861d664e55997a9466406bc97"
+    },
+    "best": {
+      "file": "data/evaluation/rupiahlens_gridsearch_best.csv",
+      "stage": "S8",
+      "key": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode"
+      ],
+      "columns": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "CV_Train_MAE",
+        "CV_MAE",
+        "CV_MAE_SD",
+        "CV_Gap",
+        "Validation_MAE",
+        "Best_Params"
+      ],
+      "status": "verified",
+      "rows": 12,
+      "sha256": "616118a344d174c821979cccc2b67532d8a0905d9185f2b4aaec18d5ed64a49e"
+    },
+    "arima": {
+      "file": "data/evaluation/rupiahlens_arima_tuning.csv",
+      "stage": "S8",
+      "key": [
+        "Horizon",
+        "Order"
+      ],
+      "columns": [
+        "Horizon",
+        "Order",
+        "Validation_MAE",
+        "Status"
+      ],
+      "status": "verified",
+      "rows": 4,
+      "sha256": "e68a98552a77a96f2cc24f43397cdfad910cea0927c98e480045e0d96ba69cc9"
+    },
+    "selection": {
+      "file": "data/evaluation/rupiahlens_validation_selection.csv",
+      "stage": "S8",
+      "key": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode"
+      ],
+      "columns": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "MAE"
+      ],
+      "status": "verified",
+      "rows": 14,
+      "sha256": "bb12096ebdb967f4f3dcc2287360198ad21222401b8ad6b642d44ff41fd073c5"
+    },
+    "metrics": {
+      "file": "data/evaluation/rupiahlens_model_evaluation.csv",
+      "stage": "S9",
+      "key": [
+        "Dataset",
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode"
+      ],
+      "columns": [
+        "Dataset",
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "N",
+        "MAE",
+        "RMSE",
+        "MAPE_Pct",
+        "R2",
+        "Directional_Accuracy_Pct",
+        "MAE_Skill_Pct",
+        "Champion"
+      ],
+      "status": "verified",
+      "rows": 28,
+      "sha256": "f927d080b6838e6b2a6fcfecbe7515af593e0300f23dd2e648dcf0ab52db81a1"
+    },
+    "pred": {
+      "file": "data/evaluation/rupiahlens_predictions.csv",
+      "stage": "S9",
+      "key": [
+        "Dataset",
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "Date"
+      ],
+      "columns": [
+        "Dataset",
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "Date",
+        "Target_Date",
+        "Current_Rate",
+        "Actual",
+        "Predicted",
+        "Residual"
+      ],
+      "status": "verified",
+      "rows": 9688,
+      "sha256": "eabf47a6eb6d952bd036cebdfdaae5bada3e024004a58fceec3952332f4b8f29",
+      "coverage": {
+        "Date": [
+          "2024-01-02",
+          "2026-11-27"
+        ],
+        "Target_Date": [
+          "2024-01-03",
+          "2026-11-30"
+        ]
+      }
+    },
+    "fitting": {
+      "file": "data/evaluation/rupiahlens_fitting_analysis.csv",
+      "stage": "S9",
+      "key": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode"
+      ],
+      "columns": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "CV_Train_MAE",
+        "CV_MAE",
+        "CV_MAE_SD",
+        "CV_Gap",
+        "Validation_MAE",
+        "Best_Params",
+        "Naive_CV_MAE",
+        "CV_Skill_Pct",
+        "Gap_Pct_of_CV"
+      ],
+      "status": "verified",
+      "rows": 12,
+      "sha256": "d5200751962e9e432eda25ebee44486091bae5e394852fa54bee80575518a223"
+    },
+    "pairs": {
+      "file": "data/evaluation/rupiahlens_government_comparison.csv",
+      "stage": "S9",
+      "key": [
+        "Dataset",
+        "Horizon",
+        "Model",
+        "Target_Mode"
+      ],
+      "columns": [
+        "Dataset",
+        "Horizon",
+        "Model",
+        "Target_Mode",
+        "MAE_Without_Gov",
+        "MAE_With_Gov",
+        "Improvement_IDR",
+        "Improvement_Pct"
+      ],
+      "status": "verified",
+      "rows": 12,
+      "sha256": "4ec9352ebe14848b19e3106294a562d8af4134fa5b0d9998c8075a73a8db3523"
+    },
+    "forecast": {
+      "file": "data/forecast/rupiahlens_forecast.csv",
+      "stage": "S10",
+      "key": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "Origin_Date"
+      ],
+      "columns": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "Origin_Date",
+        "Current_Rate",
+        "Forecast_Rate",
+        "Change_IDR",
+        "Change_Pct",
+        "Direction",
+        "Champion"
+      ],
+      "status": "verified",
+      "rows": 2,
+      "sha256": "d5d2b03abd48429929ba0b714d590e8149a3b2ca3c97a52fbbb68c93ffcf239f",
+      "coverage": {
+        "Origin_Date": [
+          "2026-11-30",
+          "2026-11-30"
+        ]
+      }
+    },
+    "interval": {
+      "file": "data/forecast/rupiahlens_forecast_interval.csv",
+      "stage": "S10",
+      "key": [
+        "Horizon",
+        "Origin_Date"
+      ],
+      "columns": [
+        "Horizon",
+        "Origin_Date",
+        "Forecast_Rate",
+        "Error_Quantile",
+        "Lower",
+        "Upper",
+        "Nominal_Level_Pct",
+        "Historical_Test_Coverage_Pct"
+      ],
+      "status": "verified",
+      "rows": 1,
+      "sha256": "e20ace47426a9deee84964d9001ad5086688b1cf18657cc76b0556cdd612b093",
+      "coverage": {
+        "Origin_Date": [
+          "2026-11-30",
+          "2026-11-30"
+        ]
+      }
+    },
+    "training": {
+      "file": "data/forecast/rupiahlens_forecast_training.csv",
+      "stage": "S10",
+      "key": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode"
+      ],
+      "columns": [
+        "Horizon",
+        "Model",
+        "Scenario",
+        "Target_Mode",
+        "Fit_N",
+        "Fit_Cutoff"
+      ],
+      "status": "verified",
+      "rows": 2,
+      "sha256": "38151e29f862b5f495e1c74bfb001cc0700ce04e5f385c0756896cf237a2ebce"
+    },
+    "origin": {
+      "file": "data/forecast/rupiahlens_forecast_origin.csv",
+      "stage": "S10",
+      "key": [
+        "Date"
+      ],
+      "columns": [
+        "Date",
+        "Current_Rate",
+        "Lag_1",
+        "Lag_3",
+        "Lag_5",
+        "Lag_10",
+        "Lag_20",
+        "MA_5",
+        "MA_10",
+        "MA_20",
+        "EMA_5",
+        "EMA_20",
+        "STD_5",
+        "STD_20",
+        "Volatility_20",
+        "Daily_Return",
+        "ROC_5",
+        "RSI_14",
+        "Day_of_Week",
+        "Month",
+        "Quarter",
+        "President_Era",
+        "Government_Term",
+        "Days_In_Office",
+        "Election_Year",
+        "Transition_Period",
+        "First_100_Days"
+      ],
+      "status": "verified",
+      "rows": 1,
+      "sha256": "256baf7db83a50eb3b7faf3c9ccf8aa155d355f1dca8f11e292a62fe9908a8d2",
+      "coverage": {
+        "Date": [
+          "2026-11-30",
+          "2026-11-30"
+        ]
+      }
+    },
+    "evaluation_bundle": {
+      "file": "models/evaluation/rupiahlens_evaluation_models.joblib",
+      "status": "found",
+      "trusted_runtime": {},
+      "sha256": "3c7a513dcc50d7e6108e313c3fff077e455af7fb1c9563ae2c1da57f1ae23334"
+    },
+    "forecast_bundle": {
+      "file": "models/forecasting/rupiahlens_forecasting_models.joblib",
+      "status": "found",
+      "trusted_runtime": {},
+      "sha256": "5c199c7929be4f4bb084b831d64cdb808b3ad9c25b3227c3db4d887e6918ce47"
+    }
+  }
+}

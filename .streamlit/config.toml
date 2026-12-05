@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#116C78"
+backgroundColor = "#FAFBFC"
+secondaryBackgroundColor = "#EEF2F5"
+textColor = "#172B40"
+font = "sans serif"
+borderColor = "#D6DFE6"
+headingFontSizes = ["2rem", "1.4rem", "1.3rem", "1.12rem", "1rem", "1rem"]
+metricValueFontSize = "1.9rem"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
