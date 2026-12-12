@@ -421,7 +421,11 @@ export default function ({parentElement, data}) {
       ${i+5>last?`<div class="calendar-note"><span>* Perkiraan tanggal publikasi mengikuti <a href="https://www.bi.go.id/id/publikasi/kalender/default.aspx" target="_blank" rel="noopener noreferrer">kalender Bank Indonesia</a>.</span><button class="link" data-page="future">Prediksi tanggal lain ${icon("right",16)}</button></div>`:""}
       <div id="details">${overview?historyTable():comparison()}</div>`
     root.innerHTML=`${header()}<main class="wrap">${content}
-      <div class="foot"><span>Sumber data · Bank Indonesia (JISDOR)</span><span>Prediksi model untuk keperluan akademik</span></div>
+      <div class="foot">
+        <span>Sumber data · Bank Indonesia (JISDOR)</span>
+        <span>© 2026 I.T Ghifari</span>
+        <span>Prediksi model untuk keperluan akademik</span>
+      </div>
       </main><dialog aria-labelledby="help-title"></dialog>`
     if($(".plot")){
       plotObserver=new ResizeObserver(()=>drawChart(i))
