@@ -19,7 +19,8 @@ export default function ({parentElement, data}) {
     : dateText(i+1,true)+" – "+dateText(i+5,true)
   const signed = (v,n=0) => (v>0 ? "+" : v<0 ? "−" : "") + format(Math.abs(v),n)
   const outlook = v => v>0 ? "Melemah" : v<0 ? "Menguat" : "Stabil"
-  let page = "overview", model = "RF", period = "6B", sim = last
+  const initialModel = data.winners.Regresi.split(" ")[0]
+  let page = "overview", model = initialModel, period = "6B", sim = last
   let expanded = false, offset = 0, priorFocus, plotObserver, theme = "light"
   try { theme = localStorage.getItem("rupiahlens-theme")==="dark"?"dark":"light" } catch {}
   root.dataset.theme = theme
@@ -353,24 +354,39 @@ export default function ({parentElement, data}) {
 
   function performance(){
     const rowLabel = s=>s.startsWith("RF")?"Random Forest":s.startsWith("XGB")?"XGBoost":s
-    const metric = (v,reg)=>reg?rp(v,3):format(v,3)
+    const metric = (v,reg)=>reg?rp(v,3):format(v,4)
     function table(reg){
+      const task=reg?"Regresi":"Klasifikasi"
       const metricName=reg?"MAE":"Macro F1"
-      const rows=scores.filter(r=>r.Tugas===(reg?"Regresi":"Klasifikasi") && !r.Skenario.includes("Sebelum"))
+      const rows=scores.filter(r=>r.Tugas===task &&
+        (data.selected[task].includes(r.Skenario) || ["Random Walk","Persistence","Majority"].includes(r.Skenario)))
+      const chosen=rowLabel(data.winners[task])
       const best=rows.slice().sort((a,b)=>(reg?1:-1)*(a[metricName]-b[metricName]))[0]
       const baseline=rows.find(r=>r.Skenario===(reg?"Random Walk":"Persistence"))
+      const delta=reg?baseline.MAE-best.MAE:best[metricName]-baseline[metricName]
+      const result=best===baseline?`${baseline.Skenario} memperoleh hasil uji terbaik.`:
+        `${rowLabel(best.Skenario)} mencatat ${metricName} uji ${metric(delta,reg)} lebih ${reg?"rendah":"tinggi"} dari ${baseline.Skenario}.`
+      const labels=[metricName+" latih",metricName+" validasi",metricName+" uji"].concat(
+        reg?["RMSE uji","MAPE uji","Akurasi arah"]:["Akurasi uji","Presisi makro","Recall makro"])
+      function modelRow(r){
+        const main=[r.Training,r["Rerata CV"],r[metricName]].map(value=>metric(value,reg))
+        const extra=reg
+          ? [rp(r.RMSE,2),format(r["MAPE (%)"],4)+"%",format(r["DA (%)"],2)+"%"]
+          : [format(100*r.Accuracy,2)+"%",format(r["Macro Precision"],4),format(r["Macro Recall"],4)]
+        const cells=main.concat(extra).map((v,k)=>`<td data-label="${labels[k]}">${v}</td>`)
+        return `<tr class="${best===r?"best":""}"><td>${rowLabel(r.Skenario)}</td>${cells.join("")}</tr>`
+      }
       return `<section class="card report">
-        <div class="row table-title"><h2>${reg?"Prediksi kurs":"Klasifikasi volatilitas"} ${info(reg?"mae":"f1","Penjelasan metrik")}</h2><span>${rows[0].N} data uji</span></div>
-        <p class="explain">${reg?"MAE menunjukkan rata-rata selisih absolut dari kurs aktual. Semakin kecil nilainya, semakin baik.":"Macro F1 memberi bobot yang sama untuk setiap kelas volatilitas. Skor yang mendekati 1 lebih baik."}</p>
-        <div class="scroll"><table><thead><tr><th>Model</th><th>${metricName} latih</th><th>${metricName} validasi</th><th>${metricName} uji</th>${reg?"<th>RMSE uji</th><th>MAPE uji</th>":"<th>Akurasi uji</th><th>Recall makro</th>"}</tr></thead>
-        <tbody>${rows.map(r=>`<tr class="${best===r?"best":""}"><td>${rowLabel(r.Skenario)}</td>
-          <td>${metric(r.Training,reg)}</td><td>${metric(r["Rerata CV"],reg)}</td><td><b>${metric(r[metricName],reg)}</b></td>
-          ${reg?`<td>${rp(r.RMSE,2)}</td><td>${format(r["MAPE (%)"],3)}%</td>`:`<td>${format(100*r.Accuracy,2)}%</td><td>${format(r["Macro Recall"],3)}</td>`}</tr>`).join("")}</tbody></table></div>
-        <p class="note">${reg?`MAE uji ${rowLabel(best.Skenario)} hanya ${rp(baseline.MAE-best.MAE,3)} lebih rendah dari Random Walk, yang memakai kurs terakhir sebagai perkiraan berikutnya.`:
-          `${rowLabel(best.Skenario)} memprediksi kelas dengan tepat pada ${format(best.Accuracy*100,2)}% data uji. Gunakan hasil volatilitas sebagai informasi pendamping.`}</p>
+        <div class="row table-title"><h2>${reg?"Prediksi kurs":"Klasifikasi volatilitas"} ${info(reg?"mae":"f1","Penjelasan metrik")}</h2>
+          <span>${rows[0].N} data uji · Acuan ${dateText(start,true)} – ${dateText(start+rows[0].N-1,true)}</span></div>
+        <p class="explain">${reg?"Satu publikasi ke depan. MAE yang lebih kecil berarti prediksi lebih dekat ke kurs aktual.":"Lima publikasi ke depan. Macro F1 memberi bobot yang sama pada ketiga kelas. Semakin tinggi nilainya, semakin baik."}</p>
+        <div class="scroll"><table><thead><tr><th>Model</th>${labels.map(label=>`<th>${label}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map(modelRow).join("")}</tbody></table></div>
+        <p class="note">Notebook memilih <b>${chosen}</b> berdasarkan validasi. ${result}
+          ${reg?"Hasil ini hanya mengukur prediksi satu langkah.":"Gunakan kelas volatilitas sebagai informasi pendamping."}</p>
       </section>`
     }
-    return `<div class="intro"><div><h1>Performa model</h1><p>Pengujian berdasarkan urutan waktu, ${dateText(start)} – ${dateText(dates.indexOf(data.testEnd))}.</p></div>
+    return `<div class="intro"><div><h1>Performa model</h1><p>${format(dates.indexOf(data.testEnd)+1)} publikasi JISDOR · ${dateText(0)} – ${dateText(dates.indexOf(data.testEnd))}</p></div>
         <button class="outline" data-download="metrics">${icon("download",17)}Unduh metrik</button></div>
         ${table(true)}${table(false)}`
   }
@@ -382,7 +398,7 @@ export default function ({parentElement, data}) {
       kurs:["Kurs JISDOR","JISDOR adalah kurs referensi Bank Indonesia untuk dolar AS terhadap rupiah. Jika kurs USD/IDR naik, satu dolar membutuhkan lebih banyak rupiah. Artinya rupiah melemah.","Perubahan di samping kurs dihitung dari publikasi sebelumnya. Nilai terendah, rata-rata, dan tertinggi mengikuti rentang grafik. H berarti hari, B berarti bulan, dan T berarti tahun."],
       vol:["Volatilitas","Volatilitas mengukur besar kecilnya fluktuasi kurs selama lima publikasi berikutnya. Kelas rendah berarti pergerakan diperkirakan relatif kecil, baik ke atas maupun ke bawah.","Panjang setiap batang menunjukkan peluang kelas menurut model. Kelas dengan peluang terbesar menjadi prediksi. Angka ini tidak menunjukkan akurasi model.","Batas kelas berasal dari data latih. Simpangan baku perubahan persentase harian di bawah "+format(thresholds[0],4)+"% tergolong rendah, di atas "+format(thresholds[1],4)+"% tergolong tinggi, dan di antaranya tergolong sedang."],
       guide:["Panduan Rupiahlens","Ringkasan menampilkan kurs JISDOR dari berkas riwayat. Periksa tanggal data sebelum membaca prediksi. Pilih rentang grafik dan arahkan penunjuk ke garis untuk melihat kurs pada suatu tanggal.","Pilih Random Forest atau XGBoost di kartu prediksi. Model memperkirakan kurs untuk satu publikasi berikutnya serta tingkat volatilitas untuk lima publikasi ke depan. Tanggal publikasi bisa melewati akhir pekan dan hari libur.","Di Simulasi, pilih tanggal tujuan. Proyeksi lebih dari satu langkah menggunakan hasil prediksi sebelumnya. Pilih Uji historis untuk membandingkan prediksi dengan kurs aktual pada data uji. Performa model merangkum hasil pengujian terhadap metode pembanding.","Unduh data menyimpan seluruh riwayat JISDOR dalam format CSV. Aplikasi memakai berkas lokal dan tidak mengambil kurs secara langsung."],
-      mae:["Galat prediksi kurs","MAE menghitung rata-rata besarnya selisih prediksi dan aktual dalam rupiah. RMSE memberi bobot lebih besar pada kesalahan besar. MAPE menyatakan galat absolut dalam persen terhadap nilai aktual.","Angka validasi adalah rata-rata validasi silang berdasarkan waktu. Baris hijau menandai nilai MAE terendah pada data uji. Keunggulan kecil pada data uji belum menjamin hasil yang sama di masa depan."],
+      mae:["Galat prediksi kurs","MAE menghitung rata-rata besarnya selisih prediksi dan aktual dalam rupiah. RMSE memberi bobot lebih besar pada kesalahan besar. MAPE menyatakan galat absolut dalam persen terhadap nilai aktual.","Akurasi arah menghitung kecocokan arah naik, turun, atau tetap. Random Walk selalu memakai kurs terakhir sehingga arahnya hanya cocok saat kurs tetap.","Angka validasi adalah rata-rata validasi silang berdasarkan waktu. Baris hijau menandai MAE terendah pada data uji. Keunggulan kecil belum menjamin hasil yang sama di masa depan."],
       f1:["Metrik volatilitas","Akurasi menghitung proporsi prediksi benar. Recall makro merata-ratakan proporsi kasus aktual yang dikenali pada tiap kelas. Macro F1 merata-ratakan skor F1 kelas rendah, sedang, dan tinggi.","Majority selalu memilih kelas yang paling sering muncul saat pelatihan. Persistence menganggap kelas volatilitas lima publikasi terakhir akan berlanjut. Baris hijau menandai Macro F1 uji tertinggi."]
     }
     const [title,...body]=notes[topic]

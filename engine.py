@@ -106,6 +106,29 @@ def forecast(history, features, meta, cols, algo, start, days):
     return np.column_stack([predicted, prob]).tolist(), future
 
 
+def evaluation(meta, dates, start):
+    """Cocokkan periode dan metrik uji dengan versi model yang diekspor."""
+    end = int(dates.searchsorted(pd.Timestamp(meta["data_terakhir"])))
+    if (end >= len(dates) or dates.iat[end] != pd.Timestamp(meta["data_terakhir"])
+            or dates.iat[start] != pd.Timestamp(meta["awal_test"])):
+        raise ValueError("Tanggal awal atau akhir pengujian tidak ditemukan di cleaned_data.csv.")
+
+    scores = pd.read_csv(DATA / "diagnostik_train_validasi_test.csv")
+    checks = {"Regresi": "MAE", "Klasifikasi": "Macro F1"}
+    selected = {}
+    for model in meta["models"].values():
+        task, scenario = model["tugas"], model["skenario"]
+        metric = checks[task]
+        row = scores[(scores.Tugas == task) & (scores.Skenario == scenario)]
+        count = end - start + 1 - model["horizon"]
+        if (len(row) != 1 or row.N.iat[0] != count
+                or not np.isclose(row[metric].iat[0], model["testing"][metric])
+                or not np.isclose(row["Rerata CV"].iat[0], model["validasi"]["Rerata CV"])):
+            raise ValueError(f"Metrik {task} {scenario} tidak cocok. Gunakan CSV dan PKL dari ekspor yang sama.")
+        selected.setdefault(task, []).append(scenario)
+    return scores, selected
+
+
 def dashboard_data():
     meta = joblib.load(PKL / "model_metadata.pkl")
     columns = joblib.load(PKL / "feature_columns.pkl")
@@ -122,6 +145,7 @@ def dashboard_data():
     for model in meta["models"].values():
         if pd.Timestamp(model["akhir_target"]) >= dates.iloc[start]:
             raise ValueError("Tanggal simulasi harus sesudah target akhir pelatihan.")
+    scores, selected = evaluation(meta, dates, start)
     features = make_features(history)
     forecasts, projections = {}, {}
     upcoming = future_dates(dates.iloc[-1])
@@ -132,7 +156,6 @@ def dashboard_data():
     # Realisasi hanya untuk membandingkan hasil setelah inferensi.
     realized = features["Volatility_5"].iloc[start + 5:]
     classes = np.select([realized < limits["Q33"], realized > limits["Q67"]], [0, 2], default=1)
-    scores = pd.read_csv(DATA / "diagnostik_train_validasi_test.csv")
     return {
         "dates": dates.dt.strftime("%Y-%m-%d").tolist(),
         "upcoming": upcoming.strftime("%Y-%m-%d").tolist(),
@@ -142,6 +165,8 @@ def dashboard_data():
         "forecasts": forecasts,
         "actualRisk": classes.tolist(),
         "thresholds": [limits["Q33"], limits["Q67"]],
+        "selected": selected,
+        "winners": meta["pemenang_ml"],
         "scores": scores.astype(object).where(scores.notna(), None).to_dict("records"),
         "testEnd": meta["data_terakhir"],
     }

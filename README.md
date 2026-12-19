@@ -4,9 +4,9 @@ Rupiahlens adalah aplikasi Streamlit untuk memprediksi kurs JISDOR USD/IDR dan m
 
 Pilih tanggal tujuan untuk membandingkan proyeksi kedua model, atau gunakan tanggal historis untuk melihat seberapa dekat prediksi dengan kurs yang benar-benar terbit.
 
-![Kurs JISDOR aktual dari 11 November hingga 11 Desember 2026 dan proyeksi Random Forest hingga 15 Januari 2027](docs/proyeksi-jisdor.png)
+![Kurs JISDOR aktual dari 18 November hingga 18 Desember 2026 dan proyeksi XGBoost hingga 15 Januari 2027](docs/proyeksi-jisdor.png)
 
-*Contoh simulasi dari [riwayat JISDOR](data/cleaned_data.csv). Dari kurs Rp18.423 pada 11 Desember 2026, Random Forest menghasilkan proyeksi Rp18.465,98 untuk 15 Januari 2027 setelah 21 langkah publikasi. Akurasi proyeksi sepanjang ini belum diuji.*
+*Contoh simulasi dari [riwayat JISDOR](data/cleaned_data.csv). Dari kurs Rp18.423 pada 18 Desember 2026, XGBoost menghasilkan proyeksi Rp18.453,67 untuk 15 Januari 2027 setelah 16 langkah publikasi. Akurasi proyeksi sepanjang ini belum diuji.*
 
 ## Menjalankan aplikasi
 
@@ -41,11 +41,11 @@ Buka alamat lokal yang muncul di terminal. Biarkan terminal tetap terbuka selama
 | **Simulasi → Uji historis** | Pilih tanggal acuan untuk membandingkan prediksi dengan kurs dan kelas volatilitas aktual. |
 | **Performa model** | Bandingkan metrik pelatihan, validasi, dan pengujian kedua model dengan metode pembanding. |
 
-**Tanggal tujuan** adalah tanggal yang ingin diprediksi. **Tanggal acuan** adalah batas terakhir informasi yang dipakai untuk membuat prediksi. Sebagai contoh, pilih 10 Desember 2026 di **Uji historis** untuk memeriksa prediksi kurs 11 Desember. Kurs aktualnya sudah tersedia, tetapi penilaian volatilitas masih membutuhkan empat publikasi lagi.
+**Tanggal tujuan** adalah tanggal yang ingin diprediksi. **Tanggal acuan** adalah batas terakhir informasi yang dipakai untuk membuat prediksi. Misalnya, pilih 11 Desember 2026 di **Uji historis** untuk membandingkan prediksi dengan kurs 14 Desember dan volatilitas 14–18 Desember.
 
 ## Cara kerja model
 
-Riwayat yang disertakan mencakup **3.286 publikasi** dari 20 Mei 2013 hingga 11 Desember 2026. Aplikasi membaca dua kolom, `Tanggal` dan `Kurs`. [Kode inferensi](engine.py) menghitung fitur dari data sampai tanggal acuan, termasuk perubahan kurs harian, jarak terhadap rata-rata 20 publikasi, dan volatilitas historis. Setiap model menggunakan fitur sesuai [daftar fitur saat pelatihan](pickle/feature_columns.pkl).
+Riwayat yang disertakan mencakup **3.269 publikasi** dari 20 Juni 2013 hingga 18 Desember 2026. Aplikasi membaca dua kolom, `Tanggal` dan `Kurs`. [Kode inferensi](engine.py) menghitung fitur dari data sampai tanggal acuan, termasuk perubahan kurs harian, jarak terhadap rata-rata 20 publikasi, dan volatilitas historis. Setiap model menggunakan fitur sesuai [daftar fitur saat pelatihan](pickle/feature_columns.pkl).
 
 - **Regresi** memperkirakan persentase perubahan kurs untuk satu publikasi berikutnya. Aplikasi mengalikan perubahan tersebut dengan bobot dari metadata model, lalu mengonversinya menjadi rupiah per dolar AS.
 - **Klasifikasi** memperkirakan peluang volatilitas rendah, sedang, dan tinggi untuk lima publikasi berikutnya. Kelas aktual ditentukan dari simpangan baku lima perubahan persentase harian menggunakan ambang dari data latih. Volatilitas menggambarkan besar fluktuasi. Arah penguatan atau pelemahan rupiah dibaca dari perubahan kurs.
@@ -53,30 +53,30 @@ Riwayat yang disertakan mencakup **3.286 publikasi** dari 20 Mei 2013 hingga 11 
 
 ## Hasil pengujian
 
-Periode uji dimulai pada 26 Maret 2024. Angka berikut berasal dari [hasil evaluasi notebook](data/diagnostik_train_validasi_test.csv) untuk model yang digunakan aplikasi.
+Periode uji dimulai pada 17 April 2024. Berdasarkan [hasil evaluasi notebook](data/diagnostik_train_validasi_test.csv), XGBoost unggul pada rata-rata tiga tahap validasi untuk kedua tugas. Aplikasi memilih model awal berdasarkan validasi regresi. Baris hijau di halaman **Performa model** menandai hasil terbaik pada data uji terpisah.
 
 ### Prediksi kurs satu publikasi ke depan
 
-[647 observasi uji](data/test_predictions_regression.csv) · Nilai MAE, RMSE, dan MAPE yang lebih kecil menunjukkan galat yang lebih rendah.
+[643 observasi uji](data/test_predictions_regression.csv) · Nilai MAE, RMSE, dan MAPE yang lebih kecil menunjukkan galat yang lebih rendah.
 
 | Model | MAE (Rp) | RMSE (Rp) | MAPE |
 | --- | ---: | ---: | ---: |
-| Random Walk | 42,470 | 56,623 | 0,256% |
-| Random Forest | **42,429** | **56,475** | 0,255% |
-| XGBoost | 42,437 | 56,550 | 0,255% |
+| Random Walk | 42,005 | 55,405 | 0,2525% |
+| Random Forest | **41,976** | **55,284** | **0,2523%** |
+| XGBoost | 41,980 | 55,366 | 0,2524% |
 
-Random Walk memakai kurs terakhir sebagai prediksi berikutnya. Random Forest mencatat MAE terendah, tetapi selisihnya dari Random Walk hanya **Rp0,041 per dolar AS**. Keunggulan ini kecil dan belum menunjukkan seberapa akurat proyeksi beberapa langkah ke depan.
+Random Walk memakai kurs terakhir sebagai prediksi berikutnya. Random Forest mencatat MAE terendah, tetapi selisihnya dari Random Walk hanya **Rp0,029 per dolar AS**. [Interval kepercayaan 95%](data/perbandingan_sebelum_sesudah.csv) untuk selisih ini mencakup nol, sehingga keunggulannya belum meyakinkan.
 
 ### Klasifikasi volatilitas lima publikasi ke depan
 
-[643 observasi uji](data/test_predictions_classification.csv) · Macro F1 memberi bobot yang sama kepada ketiga kelas volatilitas.
+[639 observasi uji](data/test_predictions_classification.csv) · Macro F1 memberi bobot yang sama kepada ketiga kelas volatilitas.
 
 | Model | Akurasi | Macro F1 |
 | --- | ---: | ---: |
-| Majority | 21,77% | 0,119 |
-| Persistence | 44,48% | 0,425 |
-| Random Forest | **52,26%** | **0,479** |
-| XGBoost | 48,37% | 0,469 |
+| Majority | 33,80% | 0,1684 |
+| Persistence | 45,85% | 0,4373 |
+| Random Forest | **53,52%** | **0,4868** |
+| XGBoost | 49,92% | 0,4843 |
 
 Majority selalu memilih kelas yang paling sering muncul pada data latih. Persistence meneruskan kelas volatilitas lima publikasi terakhir. Random Forest mengungguli keduanya, tetapi hanya sekitar separuh prediksi kelasnya tepat. Gunakan estimasi volatilitas sebagai informasi pendamping.
 
@@ -86,11 +86,13 @@ Aplikasi membaca [CSV lokal](data/cleaned_data.csv) saat dijalankan. Untuk mempe
 
 ```csv
 Tanggal,Kurs
-2026-12-10,18387.0
-2026-12-11,18423.0
+2026-12-17,18448.0
+2026-12-18,18423.0
 ```
 
 Muat ulang halaman setelah menyimpan CSV. Perubahan ini memperbarui fitur dan prediksi. Model terlatih dan metrik uji tetap berasal dari eksperimen awal. Simpan hasil proyeksi terpisah dari data aktual.
+
+Jika melatih ulang model, ganti isi `data/` dan `pickle/` dengan hasil ekspor dari proses yang sama. Aplikasi memeriksa tanggal, jumlah observasi, metrik utama, dan urutan fitur terhadap metadata sebelum menampilkan hasil.
 
 JISDOR mengikuti [jadwal publikasi Bank Indonesia](https://www.bi.go.id/id/fungsi-utama/moneter/informasi-kurs/Documents/FAQ_JISDOR_Bahasa.pdf). Untuk akhir pekan atau hari libur, aplikasi menampilkan kurs atau proyeksi dari publikasi sebelumnya. Fungsi `future_dates` di [engine.py](engine.py) memuat hari libur nasional dan cuti bersama untuk [Desember 2026](https://www.bi.go.id/id/publikasi/Kalender/Documents/Kalender-Libur-BI-2026.pdf) dan [2027](https://www.bi.go.id/id/publikasi/Kalender/Documents/Kalender-Libur-BI-2027.pdf). Perbarui kalender ini jika jadwal berubah atau simulasi memasuki tahun berikutnya.
 

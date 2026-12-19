@@ -23,10 +23,13 @@ def load_dashboard(file_versions):
     return dashboard_data()
 
 
-files = [ROOT / "engine.py", DATA / "cleaned_data.csv",
-         DATA / "diagnostik_train_validasi_test.csv", *sorted(PKL.glob("*.pkl"))]
+files = [
+    ROOT / "engine.py", DATA / "cleaned_data.csv",
+    DATA / "diagnostik_train_validasi_test.csv", *sorted(PKL.glob("*.pkl")),
+]
 try:
-    payload = load_dashboard([(file.name, file.stat().st_mtime_ns) for file in files])
+    # Isi file ikut menentukan cache, termasuk saat waktu modifikasi tidak berubah.
+    payload = load_dashboard([(file.name, file.read_bytes()) for file in files])
 except (OSError, ValueError, KeyError) as exc:
     st.error(f"Data Rupiahlens tidak dapat dimuat. {exc}")
     st.stop()
